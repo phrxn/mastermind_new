@@ -274,7 +274,7 @@ class UserServiceTest {
         when(guessRepository.findByGameIdOrderByAttemptNumberAsc(game.getId())).thenReturn(List.of(guess));
         when(secretDecoder.decode("1,2,3,4,5,6")).thenReturn(List.of(1, 2, 3, 4, 5, 6));
 
-        GameFullResponse response = userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic);
+        GameFullResponse response = userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic.toString());
 
         assertEquals(GameStatus.IN_PROGRESS, response.status());
         assertEquals(GameLevel.HARD, response.gameLevel());
@@ -295,7 +295,7 @@ class UserServiceTest {
                 .thenReturn(Optional.empty());
 
         GameNotFoundException exception = assertThrows(GameNotFoundException.class,
-                () -> userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic));
+                () -> userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic.toString()));
 
         assertEquals("O jogo não existe ou ainda está com o estado IN_PROGRESS", exception.getMessage());
     }
@@ -307,7 +307,7 @@ class UserServiceTest {
         when(userRepository.findByUuidPublic(uuidPublic)).thenReturn(Optional.empty());
 
         UnauthorizedException exception = assertThrows(UnauthorizedException.class,
-                () -> userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic));
+                () -> userService.getUserGameThatIsNotInProgress(uuidPublic, gameUuidPublic.toString()));
 
         assertEquals("Usuário não autenticado", exception.getMessage());
     }

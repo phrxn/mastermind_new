@@ -29,6 +29,7 @@ import com.quazzom.mastermind.repository.GuessRepository;
 import com.quazzom.mastermind.repository.UserRepository;
 import com.quazzom.mastermind.utils.CreateGameHistoryItemResponse;
 import com.quazzom.mastermind.utils.SecretDecoder;
+import com.quazzom.mastermind.validator.UUIDValidator;
 import com.quazzom.mastermind.validator.UserPasswordRequestValidator;
 import com.quazzom.mastermind.validator.UserProfileRequestValidator;
 
@@ -39,6 +40,7 @@ public class UserService {
     private final GameRepository gameRepository;
     private final GuessRepository guessRepository;
     private final UserProfileRequestValidator userProfileRequestValidator;
+	private final UUIDValidator uuidValidator;
     private final UserPasswordRequestValidator userPasswordRequestValidator;
     private final PasswordEncoder passwordEncoder;
 
@@ -51,6 +53,7 @@ public class UserService {
             GuessRepository guessRepository,
             UserProfileRequestValidator userProfileRequestValidator,
             UserPasswordRequestValidator userPasswordRequestValidator,
+			UUIDValidator uuidValidator,
             PasswordEncoder passwordEncoder,
             SecretDecoder secretDecoder,
             CreateGameHistoryItemResponse calcGamePoints) {
@@ -59,6 +62,7 @@ public class UserService {
         this.guessRepository = guessRepository;
         this.userProfileRequestValidator = userProfileRequestValidator;
         this.userPasswordRequestValidator = userPasswordRequestValidator;
+		this.uuidValidator = uuidValidator;
         this.passwordEncoder = passwordEncoder;
         this.secretDecoder = secretDecoder;
 		this.calcGamePoints = calcGamePoints;
@@ -138,11 +142,13 @@ public class UserService {
      * @return an Optional containing the GameStatusResponse if the game is not
      * in progress, or an empty Optional if the game is in progress or not found
      */
-    public GameFullResponse getUserGameThatIsNotInProgress(UUID userUuidPublic, UUID gameUuidPublic) {
+    public GameFullResponse getUserGameThatIsNotInProgress(UUID userUuidPublic, String gameUuidPublic) {
+
+		uuidValidator.validateRequestBody(gameUuidPublic);
 
         User user = getAuthenticatedUser(userUuidPublic);
 
-        Optional<Game> theUserGameNotInProgress = gameRepository.findByUserIdAndUuidPublicAndStatusNot(user.getId(), gameUuidPublic, GameStatus.IN_PROGRESS);
+        Optional<Game> theUserGameNotInProgress = gameRepository.findByUserIdAndUuidPublicAndStatusNot(user.getId(), UUID.fromString(gameUuidPublic), GameStatus.IN_PROGRESS);
 
         if (theUserGameNotInProgress.isEmpty()) {
             throw new GameNotFoundException("O jogo não existe ou ainda está com o estado IN_PROGRESS");

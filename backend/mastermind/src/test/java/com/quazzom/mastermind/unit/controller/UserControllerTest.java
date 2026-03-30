@@ -166,9 +166,9 @@ class UserControllerTest {
                 java.util.List.of());
 
         when(authentication.getName()).thenReturn(userUuidPublic.toString());
-        when(userService.getUserGameThatIsNotInProgress(userUuidPublic, gameUuidPublic)).thenReturn(expected);
+        when(userService.getUserGameThatIsNotInProgress(userUuidPublic, gameUuidPublic.toString())).thenReturn(expected);
 
-        ResponseEntity<GameFullResponse> response = userController.getGameByUuidPublic(authentication, gameUuidPublic);
+        ResponseEntity<GameFullResponse> response = userController.getGameByUuidPublic(authentication, gameUuidPublic.toString());
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(expected, response.getBody());

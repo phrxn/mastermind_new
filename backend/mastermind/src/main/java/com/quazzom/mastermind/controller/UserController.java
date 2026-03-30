@@ -67,20 +67,21 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
 
-	@GetMapping("/history")
-	public ResponseEntity<GameHistoryResponse> getHistory(Authentication authentication) {
-		UUID uuidPublic = extractUserId(authentication);
-		return ResponseEntity.ok(userService.getHistory(uuidPublic));
-	}
+    @GetMapping("/history")
+    public ResponseEntity<GameHistoryResponse> getHistory(Authentication authentication) {
+        UUID uuidPublic = extractUserId(authentication);
+        return ResponseEntity.ok(userService.getHistory(uuidPublic));
+    }
 
-	@GetMapping("/history/{gameUuid}")
-	public ResponseEntity<GameFullResponse> getGameByUuidPublic(Authentication authentication, @PathVariable UUID gameUuid) {
-		UUID userUuidPublic = extractUserId(authentication);
+    @GetMapping("/history/{gameUuid}")
+    public ResponseEntity<GameFullResponse> getGameByUuidPublic(Authentication authentication, @PathVariable String gameUuid) {
 
-       GameFullResponse response = userService.getUserGameThatIsNotInProgress(userUuidPublic, gameUuid);
+        UUID userUuidPublic = extractUserId(authentication);
 
-       return ResponseEntity.ok(response);
-	}
+        GameFullResponse response = userService.getUserGameThatIsNotInProgress(userUuidPublic, gameUuid);
+
+        return ResponseEntity.ok(response);
+    }
 
     private UUID extractUserId(Authentication authentication) {
         Object principal = authentication.getPrincipal();
