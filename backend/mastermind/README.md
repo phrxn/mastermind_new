@@ -16,6 +16,10 @@ Principais projetos do ecossistema Spring utilizados:
 - Spring Security
 - SpringDoc OpenAPI
 
+Outros projetos
+
+- SLF4J (Logback)
+
 Outros
 ---
 - Maven como gerenciador de projeto
@@ -66,6 +70,11 @@ As respostas de erro seguem um padrão estruturado:
   "error": "mensagem de erro"
 }
 ```
+
+## Logs
+
+Os logs de erro (exceção) são salvos dentro de arquivos de texto. Os arquivos de logs são separados por dia, com retenção máxima de 30 dias.
+
 
 # Execução rápida
 

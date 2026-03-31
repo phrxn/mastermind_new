@@ -8,55 +8,60 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.quazzom.mastermind.log.Logger;
+import com.quazzom.mastermind.log.LoggerFactoryAdapter;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-	@ExceptionHandler(ApiException.class)
-	public ResponseEntity<?> handleApiException(ApiException ex) {
+    private static final Logger log = LoggerFactoryAdapter.getLogger(GlobalExceptionHandler.class);
 
-		return ResponseEntity
-				.status(ex.getStatus())
-				.body(Map.of(
-						"error", ex.getMessage(),
-						"status", ex.getStatus()));
-	}
+    @ExceptionHandler(ApiException.class)
+    public ResponseEntity<?> handleApiException(ApiException ex) {
 
-	@ExceptionHandler(HttpMessageNotReadableException.class)
-	public ResponseEntity<?> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
+        return ResponseEntity
+                .status(ex.getStatus())
+                .body(Map.of(
+                        "error", ex.getMessage(),
+                        "status", ex.getStatus()));
+    }
 
-		String errorMessage = "Corpo da requisição vazio ou em um formato inválido. Ele deve ser um JSON válido contendo os campos esperados e com os valores e tipos corretos.";
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
 
-		return ResponseEntity
-				.status(400)
-				.body(Map.of(
-						"error", errorMessage,
-						"status", 400));
-	}
+        String errorMessage = "Corpo da requisição vazio ou em um formato inválido. Ele deve ser um JSON válido contendo os campos esperados e com os valores e tipos corretos.";
 
-	@ExceptionHandler(Exception.class)
-	public ResponseEntity<?> handleGenericException(Exception ex) {
+        return ResponseEntity
+                .status(400)
+                .body(Map.of(
+                        "error", errorMessage,
+                        "status", 400));
+    }
 
-		if (ex instanceof ErrorResponse errorResponse) {
-			int status = errorResponse.getStatusCode().value();
-			String errorMessage = errorResponse.getBody().getDetail();
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<?> handleGenericException(Exception ex) {
 
-			if (errorMessage == null || errorMessage.isBlank()) {
-				errorMessage = "Request failed";
-			}
+        if (ex instanceof ErrorResponse errorResponse) {
+            int status = errorResponse.getStatusCode().value();
+            String errorMessage = errorResponse.getBody().getDetail();
 
-			return ResponseEntity
-					.status(status)
-					.body(Map.of(
-							"error", errorMessage,
-							"status", status));
-		}
+            if (errorMessage == null || errorMessage.isBlank()) {
+                errorMessage = "Algum erro inesperado aconteceu. Não foi possível processar a requisição.";
+            }
 
-		System.err.println("Unexpected error: " + ex.getMessage());
+            return ResponseEntity
+                    .status(status)
+                    .body(Map.of(
+                            "error", errorMessage,
+                            "status", status));
+        }
 
-		return ResponseEntity
-				.status(500)
-				.body(Map.of(
-						"error", "Internal server error",
-						"status", 500));
-	}
+        log.error("Unexpected error: ", ex);
+
+        return ResponseEntity
+                .status(500)
+                .body(Map.of(
+                        "error", "Algum erro inesperado aconteceu. Não foi possível processar a requisição.",
+                        "status", 500));
+    }
 }
