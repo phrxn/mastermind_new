@@ -1,71 +1,78 @@
 # Mastermind
 
 Este projeto consiste no desenvolvimento de uma aplicação web do jogo clássico Mastermind.
-O objetivo foi construir uma solução full-stack completa, partindo do zero, com foco em boas práticas e uma experiência funcional para o usuário na sua parte Web.
+O objetivo foi construir uma solução full-stack completa, partindo do zero, com foco em boas práticas e em uma experiência funcional para o usuário na interface web.
 
-O projeto foi dividido em 3 parte
+O projeto foi dividido em 3 partes:
 
-- Infra estrutura
-	- Banco de dados MariaDB
-- frontend
-	- Website desenvolvivo usando Angular19
-- backend
-	- API RESTFul desenvolvida usando Spring Boot
+- Infraestrutura
+  - Banco de dados MariaDB
+- Frontend
+  - Website desenvolvido usando Angular 19
+- Backend
+  - API RESTful desenvolvida usando Spring Boot
 
-Para entender o que cada parte faz e ver exemplos acesse as pastas de cada parte.
+Para entender o que cada parte faz e ver exemplos, acesse as pastas correspondentes a cada módulo.
 
-Para rodar o projeto você irá precisar de
+## Requisitos para execução
 
-A) Docker<br>
-- A opção mais recomendada, pois toda a aplicação foi "dockerizada" para facilitar sua execução.<br>
-- A versão do Docker utilizada foi a 29.3.0.
+### A) Usando Docker (recomendado)
 
-B) Caso você não queria usar o Docker terá que instalar os seguintes programas:
+Esta é a opção mais recomendada, pois foram criadas imagens (Dockerfiles) para todas as partes da solução, facilitando a execução.
+A versão do Docker utilizada foi a 29.3.0.
+
+### B) Sem Docker
+
+Caso você não queira usar Docker, será necessário instalar os seguintes programas:
 
 - Java versão 21
-- maven versao 3.9.9
-- node versão 22.22.0 (tem que ser a 22 por causa da versão do CLI do Angular)
+- Maven versão 3.9.9
+- Node versão 22.22.0 (necessário devido à versão do Angular CLI)
 - npm 10.9.4
-- angular cli 19.2.22
-- banco de dados MariaDB
+- Angular CLI 19.2.22
+- Banco de dados MariaDB
 
 > [!NOTE]
-> Dentro das pastas das parte do projeto há outro README.md detalhando a instação.
+> Dentro das pastas de cada parte do projeto há um README.md com instruções detalhadas de instalação.
 
 ## Execução usando Docker
 
-1) Depois de clonar esse repositório, preencha as variáveis de ambiente dentro do arquivo ``.env``.
-Dentro do arquivo há comentários do que é cada variável
+1. Após clonar este repositório, preencha as variáveis de ambiente no arquivo `.env`.
+   O arquivo contém comentários explicando cada variável.
 
-2) Abra o terminal e execute o comando abaixo do docker compose:<br>
-	``docker compose up -d``
+2. Abra o terminal e execute o comando:
 
-Esse comando irá executar o docker compose e irá montar todo o ambiente. No fim da execução basta acessar as portas que foram configuradas no <code>.env</code>
+```
+docker compose up -d
+```
 
-Para ver o website, acesse a porta ``WEBSERVER_HOST_PORT``
+Esse comando iniciará o Docker Compose e montará todo o ambiente.
+Ao final, basta acessar as portas configuradas no arquivo `.env`.
+
+Para visualizar o website, acesse a porta definida em `WEBSERVER_HOST_PORT`.
 
 ## Execução sem Docker
 
-Para executar sem o Docker será preciso subir cada ambiente manualmente.
+Para executar sem Docker, será necessário subir cada parte do ambiente manualmente:
 
-1) Na pasta de cada parte do código há um tutorial de com executar cada parte.
+1. Em cada pasta do projeto há um tutorial explicando como executar cada módulo.
 
-2) Primeira pasta ``infra/database``, nela há o banco de dados.
+2. Pasta `infra/database`: contém o banco de dados.
 
-3) Segunda pasta ``backend/mastermind``, nela há o banco de dados.
+3. Pasta `backend/mastermind`: contém a API backend.
 
-4) Terceira pasta ``frontend/mastermind``, nela há o site da aplicação.
+4. Pasta `frontend/mastermind`: contém o frontend da aplicação.
 
-# Docker schema
+## Docker Schema
 
 ![Docker schema](https://raw.githubusercontent.com/phrxn/phrxn/refs/heads/master/mastermind/docker_schema.png)
 
-# PASTAS
+## Estrutura de Pastas
 
-| Caminho                | Descrição                        |
-|------------------------|----------------------------------|
-| backend/mastermind     | Backend do project API          |
-| frontend/mastermind    | Front-end Angular               |
-| infra/database         | Arquivo SQL para criar o banco  |
-| collections            | Arquivo de Collection do Postman para testar a API (**Atenção dentro do repositório do backend há um tutorial explicando o uso do Swagger**)|
-| images                 | Imagens do Website funcionando  |
+| Caminho                | Descrição                                                                 |
+|------------------------|--------------------------------------------------------------------------|
+| backend/mastermind     | Backend da API                                                           |
+| frontend/mastermind    | Frontend em Angular                                                      |
+| infra/database         | Scripts SQL para criação do banco de dados                               |
+| collections            | Collection do Postman para testes da API (ver documentação no backend)   |
+| images                 | Imagens do website em funcionamento                                      |
