@@ -4,6 +4,8 @@ import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -11,10 +13,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.quazzom.mastermind.exception.ApiException;
 import com.quazzom.mastermind.exception.GlobalExceptionHandler;
+import com.quazzom.mastermind.log.Logger;
 
 class GlobalExceptionHandlerTest {
 
-    private final GlobalExceptionHandler handler = new GlobalExceptionHandler();
+    private final Logger mockLog = mock(Logger.class);
+    private final GlobalExceptionHandler handler = new GlobalExceptionHandler(mockLog);
+
+
+	// ========== handleApiException ==========
 
     @Test
     void handleApiExceptionShouldReturnCustomStatusAndBody() {
@@ -26,7 +33,25 @@ class GlobalExceptionHandlerTest {
         Map<?, ?> body = (Map<?, ?>) response.getBody();
         assertEquals("Erro de negócio", body.get("error"));
         assertEquals(422, body.get("status"));
+
     }
+
+	// ========== handleHttpMessageNotReadable ==========
+
+    @Test
+    void handleHttpMessageNotReadableShouldReturnBadRequest() {
+
+        HttpMessageNotReadableException exception = new HttpMessageNotReadableException("Corpo vazio", (Throwable)null, null);
+
+        ResponseEntity<?> response = handler.handleHttpMessageNotReadable(exception);
+
+        assertEquals(400, response.getStatusCode().value());
+        Map<?, ?> body = (Map<?, ?>) response.getBody();
+        assertEquals("Corpo da requisição vazio ou em um formato inválido. Ele deve ser um JSON válido contendo os campos esperados e com os valores e tipos corretos.", body.get("error"));
+        assertEquals(400, body.get("status"));
+    }
+
+	// ========== handleGenericException ==========
 
     @Test
     void handleGenericExceptionShouldReturnInternalServerError() {
@@ -34,7 +59,7 @@ class GlobalExceptionHandlerTest {
 
         assertEquals(500, response.getStatusCode().value());
         Map<?, ?> body = (Map<?, ?>) response.getBody();
-        assertEquals("Internal server error", body.get("error"));
+        assertEquals("Algum erro inesperado aconteceu. Não foi possível processar a requisição.", body.get("error"));
         assertEquals(500, body.get("status"));
     }
 
@@ -51,16 +76,12 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void handleHttpMessageNotReadableShouldReturnBadRequest() {
+    void handleGenericExceptionShouldLogWhenNotErrorResponse() {
+        RuntimeException exception = new RuntimeException("test error");
 
-        HttpMessageNotReadableException exception = new HttpMessageNotReadableException("Corpo vazio", (Throwable)null, null);
+        handler.handleGenericException(exception);
 
-        ResponseEntity<?> response = handler.handleHttpMessageNotReadable(exception);
-
-        assertEquals(400, response.getStatusCode().value());
-        Map<?, ?> body = (Map<?, ?>) response.getBody();
-        assertEquals("Corpo da requisição vazio ou em um formato inválido. Ele deve ser um JSON válido contendo os campos esperados e com os valores e tipos corretos.", body.get("error"));
-        assertEquals(400, body.get("status"));
+        verify(mockLog).error("Unexpected error: ", exception);
     }
 
     private static class TestApiException extends ApiException {

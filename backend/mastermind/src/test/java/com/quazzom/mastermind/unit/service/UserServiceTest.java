@@ -37,6 +37,7 @@ import com.quazzom.mastermind.repository.GuessRepository;
 import com.quazzom.mastermind.repository.UserRepository;
 import com.quazzom.mastermind.service.UserService;
 import com.quazzom.mastermind.utils.SecretDecoder;
+import com.quazzom.mastermind.validator.UUIDValidator;
 import com.quazzom.mastermind.validator.UserPasswordRequestValidator;
 import com.quazzom.mastermind.validator.UserProfileRequestValidator;
 
@@ -63,6 +64,9 @@ class UserServiceTest {
 
     @Mock
     private SecretDecoder secretDecoder;
+
+    @Mock
+    private UUIDValidator uuidValidator;
 
     @InjectMocks
     private UserService userService;

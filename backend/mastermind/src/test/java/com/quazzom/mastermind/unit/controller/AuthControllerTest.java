@@ -3,12 +3,14 @@ package com.quazzom.mastermind.unit.controller;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -31,6 +33,7 @@ import com.quazzom.mastermind.dto.RegisterRequest;
 import com.quazzom.mastermind.dto.RegisterResponse;
 import com.quazzom.mastermind.entity.User;
 import com.quazzom.mastermind.exception.GlobalExceptionHandler;
+import com.quazzom.mastermind.log.Logger;
 import com.quazzom.mastermind.service.AuthService;
 
 @ExtendWith(MockitoExtension.class)
@@ -64,9 +67,10 @@ class AuthControllerTest {
 
     @Test
     void registerShouldReturnMethodNotAllowedForGetWhenGlobalHandlerIsApplied() throws Exception {
+        Logger mockLog = mock(Logger.class);
         MockMvc mockMvc = MockMvcBuilders
                 .standaloneSetup(authController)
-                .setControllerAdvice(new GlobalExceptionHandler())
+                .setControllerAdvice(new GlobalExceptionHandler(mockLog))
                 .build();
 
         mockMvc.perform(get("/auth/register"))
@@ -109,8 +113,10 @@ class AuthControllerTest {
         ResponseEntity<MeResponse> actual = authController.me(authentication);
 
         assertEquals(HttpStatus.OK, actual.getStatusCode());
-        assertTrue(actual.getBody().authenticated());
-        assertSame(expected, actual.getBody());
+        MeResponse body = actual.getBody();
+        assertNotNull(body);
+        assertTrue(body.authenticated());
+        assertSame(expected, body);
 		verify(userService).me(uuidPublic);
     }
 }

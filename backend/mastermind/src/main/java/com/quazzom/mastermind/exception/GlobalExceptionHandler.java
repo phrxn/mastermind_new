@@ -9,12 +9,15 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.quazzom.mastermind.log.Logger;
-import com.quazzom.mastermind.log.LoggerFactoryAdapter;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    private static final Logger log = LoggerFactoryAdapter.getLogger(GlobalExceptionHandler.class);
+    private final Logger log;
+
+    public GlobalExceptionHandler(Logger log) {
+        this.log = log;
+    }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<?> handleApiException(ApiException ex) {
@@ -41,27 +44,26 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<?> handleGenericException(Exception ex) {
 
+        int defaultStatus = 500;
+        String defaultMessage = "Algum erro inesperado aconteceu. Não foi possível processar a requisição.";
+
         if (ex instanceof ErrorResponse errorResponse) {
             int status = errorResponse.getStatusCode().value();
             String errorMessage = errorResponse.getBody().getDetail();
 
-            if (errorMessage == null || errorMessage.isBlank()) {
-                errorMessage = "Algum erro inesperado aconteceu. Não foi possível processar a requisição.";
-            }
+            defaultStatus = status;
 
-            return ResponseEntity
-                    .status(status)
-                    .body(Map.of(
-                            "error", errorMessage,
-                            "status", status));
+            if (errorMessage != null && !errorMessage.isBlank()) {
+                defaultMessage = errorMessage;
+            }
+        } else {
+            log.error("Unexpected error: ", ex);
         }
 
-        log.error("Unexpected error: ", ex);
-
         return ResponseEntity
-                .status(500)
+                .status(defaultStatus)
                 .body(Map.of(
-                        "error", "Algum erro inesperado aconteceu. Não foi possível processar a requisição.",
-                        "status", 500));
+                        "error", defaultMessage,
+                        "status", defaultStatus));
     }
 }

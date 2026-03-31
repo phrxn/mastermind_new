@@ -20,6 +20,7 @@ import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import com.quazzom.mastermind.filter.CorrelationIDFilter;
 import com.quazzom.mastermind.security.JwtAuthenticationFilter;
 import com.quazzom.mastermind.security.RestAccessDeniedHandler;
 import com.quazzom.mastermind.security.RestAuthenticationEntryPoint;
@@ -30,6 +31,9 @@ class SecurityConfigTest {
 
 	@Mock
 	private JwtAuthenticationFilter jwtAuthenticationFilter;
+
+	@Mock
+	private CorrelationIDFilter correlationIDFilter;
 
 	@Mock
 	private RestAuthenticationEntryPoint restAuthenticationEntryPoint;
@@ -59,7 +63,8 @@ class SecurityConfigTest {
 		SecurityFilterChain filterChain = securityConfig.securityFilterChain(httpSecurity);
 
 		assertNotNull(filterChain);
-		verify(httpSecurity).addFilterBefore(eq(jwtAuthenticationFilter), eq(UsernamePasswordAuthenticationFilter.class));
+		verify(httpSecurity).addFilterBefore(eq(correlationIDFilter), eq(UsernamePasswordAuthenticationFilter.class));
+		verify(httpSecurity).addFilterAfter(eq(jwtAuthenticationFilter), eq(CorrelationIDFilter.class));
 		verify(httpSecurity).csrf(any());
 		verify(httpSecurity).cors(any());
 		verify(httpSecurity).sessionManagement(any());
