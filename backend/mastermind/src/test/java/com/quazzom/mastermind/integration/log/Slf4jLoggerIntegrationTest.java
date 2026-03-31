@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import com.quazzom.mastermind.log.Slf4jLogger;
 
@@ -41,16 +42,25 @@ class Slf4jLoggerIntegrationTest {
     void shouldWriteErrorToConfiguredLogFile() throws Exception {
         Slf4jLogger logger = new Slf4jLogger(Slf4jLoggerIntegrationTest.class);
         String traceId = UUID.randomUUID().toString();
+        String correlationId = "corr-" + UUID.randomUUID();
         String message = "integration-test-error-message-" + traceId;
         RuntimeException error = new RuntimeException("integration-test-exception-" + traceId);
 
-        logger.error(message, error);
+        MDC.put("correlationId", correlationId);
+        try {
+            logger.error(message, error);
 
-        boolean containsMessage = waitUntilLogContains(message, Duration.ofSeconds(3));
+            boolean containsMessage = waitUntilLogContains(message, Duration.ofSeconds(3));
+            boolean containsCorrelationId = waitUntilLogContains(correlationId, Duration.ofSeconds(3));
 
-        assertTrue(Files.exists(LOG_FILE), "O arquivo logs/error-current.log deveria existir");
-        assertTrue(containsMessage,
+            assertTrue(Files.exists(LOG_FILE), "O arquivo logs/error-current.log deveria existir");
+            assertTrue(containsMessage,
                 "O arquivo de log deveria conter a mensagem de erro registrada pelo Slf4jLogger");
+            assertTrue(containsCorrelationId,
+                "O arquivo de log deveria conter o correlationId vindo do MDC");
+        } finally {
+            MDC.clear();
+        }
     }
 
     private boolean waitUntilLogContains(String expectedText, Duration timeout) throws Exception {
